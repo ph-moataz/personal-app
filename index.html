@@ -8,10 +8,10 @@
 <style>html,body{margin:0;height:100%;background:#17100c;color:#e8dcc4;font-family:system-ui,sans-serif}body{display:flex;align-items:center;justify-content:center}a{color:#f2d79a}</style>
 </head>
 <body>
-<p><a id="go" href="app7.html">افتح الدفتر</a></p>
+<p><a id="go" href="app9.html">افتح الدفتر</a></p>
 <script>
 (function () {
-  var fallback = 'app7.html';
+  var fallback = 'app9.html';
   fetch('./build.json?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) { location.replace('./' + ((j && j.app) || fallback) + '?b=' + Date.now()); })
