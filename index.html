@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="cache-control" content="no-store">
+<title>دفتر معتز</title>
+<style>html,body{margin:0;height:100%;background:#17100c;color:#e8dcc4;font-family:system-ui,sans-serif}body{display:flex;align-items:center;justify-content:center}a{color:#f2d79a}</style>
+</head>
+<body>
+<p><a id="go" href="app1.html">افتح الدفتر</a></p>
+<script>
+(function () {
+  var fallback = 'app1.html';
+  fetch('./build.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { location.replace('./' + ((j && j.app) || fallback) + '?b=' + Date.now()); })
+    .catch(function () { location.replace('./' + fallback); });
+  setTimeout(function () { location.replace('./' + fallback); }, 2500);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1785 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17100c">
+<title>دفتر معتز</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الدفتر">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+/* دفتر معتز — same room, same wood, same brass as the library */
+
+:root {
+  --bg: #17100c;
+  --cream: #efe2cc;
+  --cream2: #cbb9a2;
+  --faint: #907c69;
+  --brass: #c9a267;
+  --brass2: #d6b177;
+  --line: rgba(239, 226, 204, 0.14);
+  --line2: rgba(239, 226, 204, 0.08);
+  --panel: #221610;
+  --wood1: #432515;
+  --wood2: #2b1a10;
+  --ink: #23170f;
+  --red: #e2937f;
+  --green: #9cc4a6;
+  --nav-h: 66px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+
+.glow {
+  position: fixed;
+  inset: -60px 0 auto;
+  height: 300px;
+  background: radial-gradient(60% 100% at 50% 0%, rgba(255, 186, 112, 0.15), rgba(255, 186, 112, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px calc(var(--nav-h) + 46px + env(safe-area-inset-bottom));
+}
+
+/* ---------- header ---------- */
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 0 18px;
+}
+
+.title {
+  margin: 0;
+  font-family: "Noto Naskh Arabic", "Traditional Arabic", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+
+.sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.top-date {
+  font-size: 12.5px;
+  color: var(--faint);
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* ---------- the wooden panel (hero) ---------- */
+
+.hero {
+  position: relative;
+  border-radius: 6px 6px 4px 4px;
+  background: linear-gradient(180deg, var(--wood1) 0%, #31190e 58%, var(--wood2) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 219, 168, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.5), 0 18px 30px rgba(0, 0, 0, 0.38);
+  padding: 0 0 14px;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 236, 206, 0.1), inset 0 0 40px rgba(0, 0, 0, 0.28);
+}
+
+.hero-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 40px;
+  background: linear-gradient(180deg, #6d4326 0%, #452a18 62%, #301c10 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 176, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  padding: 0 6px;
+}
+
+.plate-btn {
+  width: 34px;
+  height: 30px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(239, 226, 204, 0.62);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.plate-btn:hover { background: rgba(255, 236, 208, 0.08); color: var(--cream); }
+
+.plate-name {
+  padding: 1px 14px 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #d3ac6b 0%, #a97f42 55%, #8a6330 100%);
+  color: #241708;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 244, 212, 0.6), inset 0 -1px 0 rgba(90, 60, 20, 0.5);
+}
+
+.hero-nums {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 16px 10px 4px;
+}
+
+.hn { text-align: center; }
+
+.hn-label {
+  display: block;
+  font-size: 12px;
+  color: rgba(239, 226, 204, 0.55);
+  margin-bottom: 2px;
+}
+
+.hn-val {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.hn-val small { font-size: 11.5px; opacity: 0.6; margin-inline-start: 3px; }
+
+.hn-in .hn-val { color: var(--green); }
+.hn-out .hn-val { color: var(--cream); }
+.hn-keep .hn-val { color: var(--brass2); }
+.hn-keep.is-neg .hn-val { color: var(--red); }
+
+.hero-foot {
+  margin: 10px 16px 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(239, 226, 204, 0.1);
+  font-size: 12.5px;
+  color: rgba(239, 226, 204, 0.6);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hero-foot b { color: var(--cream2); font-weight: 600; }
+
+/* ---------- cards ---------- */
+
+.card {
+  margin-top: 16px;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  background: rgba(255, 236, 208, 0.025);
+  padding: 14px 14px 12px;
+}
+
+.card-h {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cream2);
+  letter-spacing: 0.01em;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-h span { color: var(--faint); font-weight: 400; font-size: 12px; }
+
+/* ---------- category bars ---------- */
+
+.cats { display: flex; flex-direction: column; gap: 9px; }
+
+.cat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  align-items: center;
+}
+
+.cat-name { font-size: 13.5px; color: var(--cream2); }
+
+.cat-amt {
+  font-size: 13px;
+  color: var(--cream);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.cat-bar {
+  grid-column: 1 / -1;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(239, 226, 204, 0.08);
+  overflow: hidden;
+}
+
+.cat-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--c, var(--brass));
+  opacity: 0.85;
+}
+
+/* ---------- day groups / rows ---------- */
+
+.days { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+
+.day-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px 5px;
+  font-size: 12.5px;
+  color: var(--faint);
+  border-bottom: 1px solid var(--line2);
+}
+
+.day-h b { color: var(--cream2); font-weight: 600; }
+
+.day-h .day-sum { direction: ltr; unicode-bidi: isolate; }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line2);
+  cursor: pointer;
+}
+
+.row:last-child { border-bottom: 0; }
+.row:hover { background: rgba(255, 236, 208, 0.03); }
+
+.dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c, var(--brass));
+  opacity: 0.9;
+}
+
+.row-main { flex: 1; min-width: 0; }
+
+.row-t {
+  display: block;
+  unicode-bidi: plaintext;
+  font-size: 14px;
+  color: var(--cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-s { display: block; font-size: 11.5px; color: var(--faint); }
+
+.row-amt {
+  font-size: 14.5px;
+  font-weight: 600;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.row-amt.is-in { color: var(--green); }
+
+/* ---------- buttons ---------- */
+
+.btn {
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: rgba(255, 236, 208, 0.05);
+  color: var(--cream);
+  font-size: 13.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover { background: rgba(255, 236, 208, 0.11); }
+
+.btn-primary {
+  background: var(--brass);
+  border-color: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.btn-primary:hover { background: var(--brass2); }
+
+.btn-danger { color: #f2bdb2; border-color: rgba(237, 49, 62, 0.4); background: transparent; }
+
+.btn-quiet { background: transparent; border-color: rgba(201, 162, 103, 0.55); color: var(--brass); }
+
+.btn-block { width: 100%; }
+
+.fab {
+  position: fixed;
+  inset-inline-start: 16px;
+  bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));
+  z-index: 20;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--brass);
+  color: var(--ink);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 244, 212, 0.5);
+}
+
+.fab:hover { background: var(--brass2); }
+
+/* ---------- inputs ---------- */
+
+.input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--cream);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.input::placeholder { color: var(--faint); }
+
+.input:focus {
+  outline: none;
+  border-color: rgba(201, 162, 103, 0.7);
+  background: rgba(0, 0, 0, 0.38);
+}
+
+textarea.input { min-height: 70px; resize: vertical; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.label { font-size: 12px; color: var(--faint); }
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--faint);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--cream);
+  font-size: 13.5px;
+}
+
+/* ---------- segmented / chips ---------- */
+
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.seg-item {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--cream2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.seg-item.is-on { background: rgba(239, 226, 204, 0.94); color: #221610; border-color: transparent; font-weight: 600; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.chip {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--cream2);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.chip.is-on { border-color: transparent; color: #221610; font-weight: 600; background: var(--chipc, rgba(239, 226, 204, 0.94)); }
+
+/* ---------- tasks ---------- */
+
+.add-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+
+.add-line { display: flex; gap: 8px; }
+
+.add-line .input { flex: 1; }
+
+.task-list { list-style: none; margin: 0; padding: 0; }
+
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--line2);
+}
+
+.tick {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(201, 162, 103, 0.55);
+  background: transparent;
+  color: transparent;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.task.is-done .tick { background: var(--brass); border-color: transparent; color: var(--ink); }
+
+.task-body { display: block; flex: 1; min-width: 0; }
+
+.task-t { display: block; font-size: 14.5px; color: var(--cream); word-break: break-word; unicode-bidi: plaintext; }
+
+.task.is-done .task-t { color: var(--faint); text-decoration: line-through; }
+
+.task-d { display: block; font-size: 11.5px; color: var(--faint); }
+
+.task-d.is-late { color: var(--red); }
+
+.task-d.is-today { color: var(--brass); }
+
+.task-more {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.task-more:hover { background: rgba(255, 236, 208, 0.08); color: var(--cream); }
+
+.group-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 4px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.group-h b { color: var(--cream2); font-weight: 600; }
+
+.group-h.is-late b { color: var(--red); }
+
+.group-toggle {
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+/* ---------- notes ---------- */
+
+.notes { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+
+.note {
+  padding: 12px 13px;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  background: rgba(255, 236, 208, 0.025);
+  cursor: pointer;
+}
+
+.note:hover { background: rgba(255, 236, 208, 0.05); }
+
+.note-t { margin: 0 0 3px; font-size: 14.5px; color: var(--cream); font-weight: 600; }
+
+.note-b {
+  margin: 0;
+  unicode-bidi: plaintext;
+  font-size: 13px;
+  color: var(--cream2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.note-d { display: block; margin-top: 6px; font-size: 11.5px; color: var(--faint); }
+
+/* ---------- empty state ---------- */
+
+.empty {
+  margin: 22px 0;
+  padding: 34px 22px;
+  text-align: center;
+  border: 1px dashed rgba(239, 226, 204, 0.16);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-t { margin: 0; font-size: 17px; color: var(--cream); }
+
+.empty-x { margin: 0; font-size: 13px; color: var(--cream2); max-width: 32ch; }
+
+/* ---------- bottom nav ---------- */
+
+.nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  display: flex;
+  background: linear-gradient(180deg, #241509 0%, #1b110b 100%);
+  border-top: 1px solid rgba(201, 162, 103, 0.22);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.nav-in { display: flex; width: 100%; max-width: 560px; margin: 0 auto; }
+
+.nav-btn {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  position: relative;
+  padding: 0;
+}
+
+.nav-btn svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.nav-btn.is-on { color: var(--brass2); }
+
+.nav-btn.is-on::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 26px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--brass);
+}
+
+/* ---------- dialog ---------- */
+
+.dlg {
+  padding: 0;
+  border: 1px solid rgba(201, 162, 103, 0.28);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--cream);
+  width: min(520px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+}
+
+.dlg::backdrop { background: rgba(8, 5, 3, 0.72); }
+
+.form { display: flex; flex-direction: column; gap: 13px; padding: 18px 18px 16px; margin: 0; }
+
+.form-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.form-title { margin: 0; font-size: 18px; font-weight: 600; }
+
+.x {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.x:hover { background: rgba(255, 236, 208, 0.08); color: var(--cream); }
+
+.amount-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 162, 103, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.amount-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--cream);
+  font-size: 28px;
+  font-weight: 600;
+  text-align: center;
+  direction: ltr;
+  unicode-bidi: isolate;
+  padding: 2px 0;
+}
+
+.amount-input::placeholder { color: rgba(239, 226, 204, 0.28); }
+
+.amount-cur { font-size: 13px; color: var(--cream2); opacity: .8; }
+
+.form-foot { display: flex; gap: 8px; margin-top: 2px; }
+
+.form-foot .btn-primary { flex: 1; }
+
+.err { margin: 0; font-size: 12.5px; color: var(--red); }
+
+.hint { margin: 0; font-size: 12.5px; color: var(--faint); line-height: 1.7; }
+
+/* ---------- toast ---------- */
+
+.toast {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast span {
+  background: rgba(240, 226, 200, 0.96);
+  color: #241a12;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- update pill ---------- */
+
+.update-pill {
+  position: fixed;
+  bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99999;
+  background: #f2d79a;
+  color: #241a12;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font: 600 13px system-ui, sans-serif;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+@media (min-width: 561px) {
+  .app { padding-inline: 20px; }
+}
+
+.nav-badge {
+  position: absolute;
+  top: 9px;
+  inset-inline-end: calc(50% - 20px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--brass);
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="app">
+  <div class="top">
+    <div>
+      <h1 class="title">دفتر معتز</h1>
+      <p class="sub">فلوس · مهام · ملاحظات</p>
+    </div>
+    <div class="top-date" id="today"></div>
+  </div>
+  <div id="view"></div>
+</div>
+<button class="fab" id="fab" type="button" aria-label="إضافة">+</button>
+<nav class="nav"><div class="nav-in" id="navIn"></div></nav>
+<div class="toast" id="toast" hidden></div>
+<dialog class="dlg" id="dlg"></dialog>
+<script>
+(function () {
+'use strict';
+/* ==== 00-util.js ==== */
+/* ---------- small helpers ---------- */
+
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+function isoOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+
+function todayISO() { return isoOf(new Date()); }
+
+function parseISO(s) {
+  var p = String(s || '').split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+
+function addDaysISO(s, n) {
+  var d = parseISO(s);
+  d.setDate(d.getDate() + n);
+  return isoOf(d);
+}
+
+function addMonths(mk, n) {
+  var p = mk.split('-');
+  var d = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+}
+
+var AR_LOC = 'ar-EG-u-nu-latn';
+
+function monthLabel(mk) {
+  try {
+    return new Intl.DateTimeFormat(AR_LOC, { month: 'long', year: 'numeric' }).format(parseISO(mk + '-01'));
+  } catch (e) { return mk; }
+}
+
+function dayLabel(dISO) {
+  if (dISO === todayISO()) return 'النهاردة';
+  if (dISO === addDaysISO(todayISO(), -1)) return 'أمس';
+  try {
+    return new Intl.DateTimeFormat(AR_LOC, { weekday: 'long', day: 'numeric', month: 'long' }).format(parseISO(dISO));
+  } catch (e) { return dISO; }
+}
+
+function shortDate(dISO) {
+  try {
+    var d = parseISO(dISO);
+    var sameYear = d.getFullYear() === new Date().getFullYear();
+    return new Intl.DateTimeFormat(AR_LOC, sameYear ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  } catch (e) { return dISO; }
+}
+
+function longToday() {
+  try {
+    return new Intl.DateTimeFormat(AR_LOC, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  } catch (e) { return ''; }
+}
+
+/* Latin digits for reading, Arabic-Indic digits accepted for typing. */
+function latinDigits(s) {
+  return String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, function (c) {
+    return String(c.charCodeAt(0) - 0x0660);
+  }).replace(/[\u06F0-\u06F9]/g, function (c) {
+    return String(c.charCodeAt(0) - 0x06F0);
+  });
+}
+
+function parseAmount(v) {
+  var s = latinDigits(v).replace(/[^\d.,]/g, '').replace(/,/g, '.');
+  var parts = s.split('.');
+  if (parts.length > 2) s = parts[0] + '.' + parts.slice(1).join('');
+  var n = Number(s);
+  return isFinite(n) ? Math.round(n * 100) / 100 : 0;
+}
+
+function money(n) {
+  var v = Math.round((Number(n) || 0) * 100) / 100;
+  try {
+    return v.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  } catch (e) { return String(v); }
+}
+
+function sameMonth(dISO, mk) { return String(dISO || '').slice(0, 7) === mk; }
+
+/* ==== 10-db.js ==== */
+/* ---------- storage: everything lives on the device ---------- */
+
+var DB_NAME = 'moataz-notebook';
+var DB_VER = 1;
+var STORES = ['tx', 'tasks', 'notes', 'inst', 'goals', 'assets', 'meta'];
+var _dbp = null;
+
+function openDB() {
+  if (_dbp) return _dbp;
+  _dbp = new Promise(function (resolve, reject) {
+    if (!window.indexedDB) { reject(new Error('no-idb')); return; }
+    var req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = function () {
+      var db = req.result;
+      if (!db.objectStoreNames.contains('tx')) {
+        var s = db.createObjectStore('tx', { keyPath: 'id' });
+        s.createIndex('d', 'd');
+      }
+      if (!db.objectStoreNames.contains('tasks')) {
+        var t = db.createObjectStore('tasks', { keyPath: 'id' });
+        t.createIndex('done', 'done');
+      }
+      if (!db.objectStoreNames.contains('notes')) {
+        var n = db.createObjectStore('notes', { keyPath: 'id' });
+        n.createIndex('upd', 'upd');
+      }
+      ['inst', 'goals', 'assets'].forEach(function (name) {
+        if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
+      });
+      if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'k' });
+    };
+    req.onsuccess = function () { resolve(req.result); };
+    req.onerror = function () { reject(req.error || new Error('idb-open')); };
+    req.onblocked = function () { reject(new Error('idb-blocked')); };
+  });
+  return _dbp;
+}
+
+function dbAll(store) {
+  return openDB().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      var r = db.transaction(store, 'readonly').objectStore(store).getAll();
+      r.onsuccess = function () { resolve(r.result || []); };
+      r.onerror = function () { reject(r.error); };
+    });
+  });
+}
+
+function dbGet(store, key) {
+  return openDB().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      var r = db.transaction(store, 'readonly').objectStore(store).get(key);
+      r.onsuccess = function () { resolve(r.result || null); };
+      r.onerror = function () { reject(r.error); };
+    });
+  });
+}
+
+function dbPut(store, value) {
+  return openDB().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      var t = db.transaction(store, 'readwrite');
+      t.objectStore(store).put(value);
+      t.oncomplete = function () { resolve(value); };
+      t.onerror = function () { reject(t.error); };
+    });
+  });
+}
+
+function dbDel(store, key) {
+  return openDB().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      var t = db.transaction(store, 'readwrite');
+      t.objectStore(store).delete(key);
+      t.oncomplete = function () { resolve(true); };
+      t.onerror = function () { reject(t.error); };
+    });
+  });
+}
+
+function dbClear(store) {
+  return openDB().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      var t = db.transaction(store, 'readwrite');
+      t.objectStore(store).clear();
+      t.oncomplete = function () { resolve(true); };
+      t.onerror = function () { reject(t.error); };
+    });
+  });
+}
+
+function dbBulkPut(store, list) {
+  return openDB().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      var t = db.transaction(store, 'readwrite');
+      var os = t.objectStore(store);
+      (list || []).forEach(function (v) { os.put(v); });
+      t.oncomplete = function () { resolve((list || []).length); };
+      t.onerror = function () { reject(t.error); };
+    });
+  });
+}
+
+function metaGet(k) {
+  return dbGet('meta', k).then(function (row) { return row ? row.v : null; }).catch(function () { return null; });
+}
+
+function metaSet(k, v) {
+  return dbPut('meta', { k: k, v: v }).catch(function () {});
+}
+
+/* ==== 20-ui.js ==== */
+/* ---------- state, categories, shared UI ---------- */
+
+var S = {
+  tab: 'money',
+  month: todayISO().slice(0, 7),
+  tx: [],
+  tasks: [],
+  notes: [],
+  q: '',
+  showDone: false,
+  ready: false
+};
+
+var CATS_OUT = [
+  { k: 'food', n: 'أكل', c: '#c9a267' },
+  { k: 'transport', n: 'مواصلات', c: '#8fa6bf' },
+  { k: 'home', n: 'بيت', c: '#b08d63' },
+  { k: 'education', n: 'تعليم', c: '#9c8fbf' },
+  { k: 'health', n: 'صحة', c: '#9cc4a6' },
+  { k: 'other', n: 'تاني', c: '#8a7a6a' }
+];
+
+var CATS_IN = [
+  { k: 'salary', n: 'مرتب', c: '#9cc4a6' },
+  { k: 'pharmacy', n: 'صيدلية', c: '#c9a267' },
+  { k: 'channel', n: 'القناة', c: '#8fa6bf' },
+  { k: 'freelance', n: 'فريلانس', c: '#9c8fbf' },
+  { k: 'other', n: 'تاني', c: '#8a7a6a' }
+];
+
+function catList(type) { return type === 'in' ? CATS_IN : CATS_OUT; }
+
+function catOf(key, type) {
+  var list = catList(type);
+  for (var i = 0; i < list.length; i++) if (list[i].k === key) return list[i];
+  return list[list.length - 1];
+}
+
+function catName(key, type) { return catOf(key, type).n; }
+function catColor(key, type) { return catOf(key, type).c; }
+
+/* ---------- icons ---------- */
+
+var ICON = {
+  money: '<svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 8h13"/><path d="M15.5 12.5h2.5"/></svg>',
+  tasks: '<svg viewBox="0 0 24 24"><path d="M4 6.5l2 2 3.5-3.5"/><path d="M4 15l2 2 3.5-3.5"/><path d="M13 7h7"/><path d="M13 15.5h7"/></svg>',
+  notes: '<svg viewBox="0 0 24 24"><path d="M6 4h9l4 4v12H6z"/><path d="M14.5 4v4.5H19"/><path d="M9 13h6"/><path d="M9 16.5h4"/></svg>'
+};
+
+/* ---------- dialog ---------- */
+
+function openDialog(html, onMount) {
+  var d = $('#dlg');
+  d.innerHTML = html;
+  d.onclick = function (e) { if (e.target === d) d.close(); };
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  if (onMount) onMount(d);
+  return d;
+}
+
+function closeDialog() {
+  var d = $('#dlg');
+  if (d.open) d.close();
+  d.innerHTML = '';
+}
+
+function confirmBox(text, okLabel) {
+  return new Promise(function (resolve) {
+    openDialog(
+      '<form class="form" method="dialog">' +
+      '<div class="form-head"><h2 class="form-title">متأكد؟</h2>' +
+      '<button class="x" type="button" data-no>×</button></div>' +
+      '<p class="hint">' + esc(text) + '</p>' +
+      '<div class="form-foot"><button class="btn btn-danger" type="button" data-yes>' + esc(okLabel || 'احذف') + '</button>' +
+      '<button class="btn" type="button" data-no>رجوع</button></div>' +
+      '</form>',
+      function (d) {
+        $$('[data-no]', d).forEach(function (b) { b.onclick = function () { closeDialog(); resolve(false); }; });
+        $('[data-yes]', d).onclick = function () { closeDialog(); resolve(true); };
+      }
+    );
+  });
+}
+
+/* ---------- toast ---------- */
+
+var _toastT = null;
+function toast(msg) {
+  var t = $('#toast');
+  t.innerHTML = '<span>' + esc(msg) + '</span>';
+  t.hidden = false;
+  clearTimeout(_toastT);
+  _toastT = setTimeout(function () { t.hidden = true; }, 1900);
+}
+
+/* ---------- shell ---------- */
+
+var TABS = [
+  { k: 'money', n: 'مصاريف', icon: 'money' },
+  { k: 'tasks', n: 'مهام', icon: 'tasks' },
+  { k: 'notes', n: 'ملاحظات', icon: 'notes' }
+];
+
+function renderNav() {
+  $('#navIn').innerHTML = TABS.map(function (t) {
+    var n = t.k === 'tasks' ? dueCount() : 0;
+    return '<button class="nav-btn' + (S.tab === t.k ? ' is-on' : '') + '" type="button" data-tab="' + t.k + '">' +
+      ICON[t.icon] + '<span>' + t.n + '</span>' +
+      (n ? '<span class="nav-badge">' + n + '</span>' : '') + '</button>';
+  }).join('');
+  $$('#navIn .nav-btn').forEach(function (b) {
+    b.onclick = function () { goTab(b.getAttribute('data-tab')); };
+  });
+}
+
+function goTab(tab) {
+  S.tab = tab;
+  try { localStorage.setItem('nb.tab', tab); } catch (e) {}
+  renderNav();
+  render();
+}
+
+function render() {
+  renderNav();
+  var view = $('#view');
+  if (S.tab === 'money') view.innerHTML = moneyHTML();
+  else if (S.tab === 'tasks') view.innerHTML = tasksHTML();
+  else view.innerHTML = notesHTML();
+  if (S.tab === 'money') wireMoney();
+  else if (S.tab === 'tasks') wireTasks();
+  else wireNotes();
+  var fab = $('#fab');
+  fab.hidden = S.tab === 'tasks';
+}
+
+function emptyBox(title, text) {
+  return '<div class="empty"><p class="empty-t">' + esc(title) + '</p><p class="empty-x">' + esc(text) + '</p></div>';
+}
+
+/* ==== 30-money.js ==== */
+/* ---------- مصاريف ---------- */
+
+function upsert(list, rec) {
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id === rec.id) { list[i] = rec; return; }
+  }
+  list.push(rec);
+}
+
+function moneyHTML() {
+  var list = S.tx.filter(function (t) { return sameMonth(t.d, S.month); });
+  var tin = 0, tout = 0, byCat = {};
+
+  list.forEach(function (t) {
+    if (t.t === 'in') { tin += t.a; return; }
+    tout += t.a;
+    var k = t.c || 'other';
+    byCat[k] = (byCat[k] || 0) + t.a;
+  });
+
+  var keep = tin - tout;
+  var rate = tin > 0 ? Math.round((keep / tin) * 100) : 0;
+
+  var cats = Object.keys(byCat).map(function (k) {
+    return { k: k, n: catName(k, 'out'), c: catColor(k, 'out'), v: byCat[k] };
+  }).sort(function (a, b) { return b.v - a.v; });
+
+  var maxCat = cats.length ? cats[0].v : 0;
+
+  var foot;
+  if (!list.length) {
+    foot = '<div class="hero-foot"><span>لسه مفيش حاجة متسجلة الشهر ده</span></div>';
+  } else if (tin <= 0) {
+    foot = '<div class="hero-foot"><span>مسجل مصاريف من غير دخل</span><span>مجموع اللي خرج <b>' + money(tout) + '</b></span></div>';
+  } else {
+    foot = '<div class="hero-foot"><span>نسبة التوفير <b>' + rate + '%</b></span>' +
+      (cats.length ? '<span>أكبر بند <b>' + esc(cats[0].n) + '</b></span>' : '<span></span>') + '</div>';
+  }
+
+  var hero =
+    '<div class="hero">' +
+      '<div class="hero-plate">' +
+        '<button class="plate-btn" type="button" data-mv="-1" aria-label="الشهر اللي فات">›</button>' +
+        '<span class="plate-name">' + esc(monthLabel(S.month)) + '</span>' +
+        '<button class="plate-btn" type="button" data-mv="1" aria-label="الشهر الجاي">‹</button>' +
+      '</div>' +
+      '<div class="hero-nums">' +
+        '<div class="hn hn-in"><span class="hn-label">دخل</span><span class="hn-val">' + money(tin) + '</span></div>' +
+        '<div class="hn hn-out"><span class="hn-label">مصروف</span><span class="hn-val">' + money(tout) + '</span></div>' +
+        '<div class="hn hn-keep' + (keep < 0 ? ' is-neg' : '') + '"><span class="hn-label">اتحفظ</span><span class="hn-val">' + money(keep) + '</span></div>' +
+      '</div>' +
+      foot +
+    '</div>';
+
+  var catCard = '';
+  if (cats.length) {
+    catCard =
+      '<div class="card">' +
+        '<h2 class="card-h">فلوسك راحت فين <span>' + esc(monthLabel(S.month)) + '</span></h2>' +
+        '<div class="cats">' + cats.map(function (c) {
+          var w = maxCat > 0 ? Math.max(3, Math.round((c.v / maxCat) * 100)) : 0;
+          return '<div class="cat">' +
+            '<span class="cat-name">' + esc(c.n) + '</span>' +
+            '<span class="cat-amt">' + money(c.v) + '</span>' +
+            '<span class="cat-bar"><i style="width:' + w + '%;--c:' + c.c + '"></i></span>' +
+          '</div>';
+        }).join('') + '</div>' +
+      '</div>';
+  }
+
+  var body;
+  if (!list.length) {
+    body = emptyBox('الشهر فاضي', 'دوس + تحت وابدأ سجّل أول مصروف أو دخل.');
+  } else {
+    var byDay = {};
+    list.forEach(function (t) { (byDay[t.d] = byDay[t.d] || []).push(t); });
+    var days = Object.keys(byDay).sort().reverse();
+    body = '<div class="days">' + days.map(function (d) {
+      var rows = byDay[d].slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+      var net = rows.reduce(function (s, t) { return s + (t.t === 'in' ? t.a : -t.a); }, 0);
+      return '<div class="day">' +
+        '<div class="day-h"><b>' + esc(dayLabel(d)) + '</b>' +
+        '<span class="day-sum">' + (net >= 0 ? '+' : '−') + money(Math.abs(net)) + '</span></div>' +
+        '<ul class="rows">' + rows.map(function (t) {
+          var isIn = t.t === 'in';
+          var title = t.n || catName(t.c, t.t);
+          var sub = t.n ? catName(t.c, t.t) : '';
+          return '<li class="row" data-tx="' + esc(t.id) + '">' +
+            '<span class="dot" style="--c:' + catColor(t.c, t.t) + '"></span>' +
+            '<span class="row-main"><span class="row-t">' + esc(title) + '</span>' +
+            (sub ? '<span class="row-s">' + esc(sub) + '</span>' : '') + '</span>' +
+            '<span class="row-amt' + (isIn ? ' is-in' : '') + '">' + (isIn ? '+' : '−') + money(t.a) + '</span>' +
+          '</li>';
+        }).join('') + '</ul>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  return hero + catCard + body;
+}
+
+function wireMoney() {
+  $$('[data-mv]').forEach(function (b) {
+    b.onclick = function () {
+      S.month = addMonths(S.month, Number(b.getAttribute('data-mv')));
+      render();
+    };
+  });
+  $$('[data-tx]').forEach(function (el) {
+    el.onclick = function () {
+      var id = el.getAttribute('data-tx');
+      var tx = S.tx.filter(function (t) { return t.id === id; })[0];
+      if (tx) openTxDialog(tx);
+    };
+  });
+}
+
+function openTxDialog(tx) {
+  var editing = !!tx;
+  var type = tx ? tx.t : 'out';
+  var sel = tx ? (tx.c || 'other') : 'food';
+
+  function chipsHTML(t) {
+    return catList(t).map(function (c) {
+      return '<button class="chip' + (c.k === sel ? ' is-on' : '') + '" type="button" data-cat="' + c.k +
+        '" style="--chipc:' + c.c + '">' + c.n + '</button>';
+    }).join('');
+  }
+
+  openDialog(
+    '<form class="form" id="txForm">' +
+      '<div class="form-head">' +
+        '<h2 class="form-title">' + (editing ? 'تعديل' : (type === 'in' ? 'دخل جديد' : 'مصروف جديد')) + '</h2>' +
+        '<button class="x" type="button" data-close>×</button>' +
+      '</div>' +
+      '<div class="seg" data-type>' +
+        '<button class="seg-item' + (type === 'out' ? ' is-on' : '') + '" type="button" data-t="out">مصروف</button>' +
+        '<button class="seg-item' + (type === 'in' ? ' is-on' : '') + '" type="button" data-t="in">دخل</button>' +
+      '</div>' +
+      '<label class="amount-wrap">' +
+        '<input class="amount-input" id="f-amount" inputmode="decimal" autocomplete="off" placeholder="0" value="' + (tx ? money(tx.a) : '') + '">' +
+        '<span class="amount-cur">ج.م</span>' +
+      '</label>' +
+      '<div class="chips" data-cats>' + chipsHTML(type) + '</div>' +
+      '<input class="input" id="f-note" placeholder="ملاحظة (اختياري)" autocomplete="off" value="' + esc(tx ? tx.n || '' : '') + '">' +
+      '<div class="field"><span class="label">التاريخ</span>' +
+        '<input class="input" id="f-date" type="date" value="' + (tx ? tx.d : todayISO()) + '"></div>' +
+      '<p class="err" id="f-err" hidden></p>' +
+      '<div class="form-foot">' +
+        '<button class="btn btn-primary" type="submit">حفظ</button>' +
+        (editing ? '<button class="btn btn-danger" type="button" data-del>حذف</button>' : '') +
+      '</div>' +
+    '</form>',
+    function (d) {
+      var form = $('#txForm', d);
+      var cats = $('[data-cats]', d);
+
+      function setType(t) {
+        type = t;
+        if (!catList(t).some(function (c) { return c.k === sel; })) sel = catList(t)[0].k;
+        $$('[data-type] .seg-item', d).forEach(function (b) {
+          b.classList.toggle('is-on', b.getAttribute('data-t') === t);
+        });
+        cats.innerHTML = chipsHTML(t);
+        wireChips();
+        $('.form-title', d).textContent = editing ? 'تعديل' : (t === 'in' ? 'دخل جديد' : 'مصروف جديد');
+      }
+
+      function wireChips() {
+        $$('[data-cat]', cats).forEach(function (b) {
+          b.onclick = function () {
+            sel = b.getAttribute('data-cat');
+            $$('[data-cat]', cats).forEach(function (x) { x.classList.toggle('is-on', x === b); });
+          };
+        });
+      }
+
+      $$('[data-type] .seg-item', d).forEach(function (b) {
+        b.onclick = function () { setType(b.getAttribute('data-t')); };
+      });
+      wireChips();
+      $('[data-close]', d).onclick = closeDialog;
+
+      if (editing) {
+        $('[data-del]', d).onclick = function () {
+          confirmBox('هيتشال من الشهر ده خالص.', 'احذف').then(function (ok) {
+            if (!ok) { openTxDialog(tx); return; }
+            dbDel('tx', tx.id).then(function () {
+              S.tx = S.tx.filter(function (t) { return t.id !== tx.id; });
+              render();
+              toast('اتحذف');
+            });
+          });
+        };
+      }
+
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        var amt = parseAmount($('#f-amount', d).value);
+        var err = $('#f-err', d);
+        if (!(amt > 0)) {
+          err.textContent = 'اكتب المبلغ الأول.';
+          err.hidden = false;
+          $('#f-amount', d).focus();
+          return;
+        }
+        var date = $('#f-date', d).value || todayISO();
+        var rec = {
+          id: tx ? tx.id : uid(),
+          t: type,
+          a: amt,
+          c: sel,
+          cn: catName(sel, type),
+          n: $('#f-note', d).value.trim(),
+          d: date,
+          ts: tx ? tx.ts : Date.now(),
+          upd: Date.now()
+        };
+        dbPut('tx', rec).then(function () {
+          upsert(S.tx, rec);
+          S.month = rec.d.slice(0, 7);
+          closeDialog();
+          render();
+          toast(editing ? 'اتعدل' : (type === 'in' ? 'الدخل اتسجل' : 'المصروف اتسجل'));
+        }).catch(function () {
+          err.textContent = 'مقدرتش أحفظ. جرّب تاني.';
+          err.hidden = false;
+        });
+      };
+
+      setTimeout(function () { $('#f-amount', d).focus(); }, 80);
+    }
+  );
+}
+
+/* ==== 40-tasks.js ==== */
+/* ---------- مهام ---------- */
+
+function dueLabel(dISO) {
+  if (!dISO) return '';
+  var t = todayISO();
+  if (dISO === t) return 'النهاردة';
+  if (dISO === addDaysISO(t, 1)) return 'بكرة';
+  if (dISO === addDaysISO(t, -1)) return 'أمس';
+  return shortDate(dISO);
+}
+
+function dueClass(dISO) {
+  if (!dISO) return '';
+  var t = todayISO();
+  if (dISO < t) return ' is-late';
+  if (dISO === t) return ' is-today';
+  return '';
+}
+
+function taskRow(x) {
+  var d = dueLabel(x.d);
+  return '<li class="task' + (x.done ? ' is-done' : '') + '" data-task="' + esc(x.id) + '">' +
+    '<button class="tick" type="button" data-tick="' + esc(x.id) + '" aria-label="' + (x.done ? 'رجّعها' : 'خلصتها') + '">✓</button>' +
+    '<span class="task-body">' +
+      '<span class="task-t">' + esc(x.t) + '</span>' +
+      (d ? '<span class="task-d' + (x.done ? '' : dueClass(x.d)) + '">' + esc(d) + '</span>' : '') +
+    '</span>' +
+    '<button class="task-more" type="button" data-more="' + esc(x.id) + '" aria-label="تعديل">⋯</button>' +
+  '</li>';
+}
+
+function tasksHTML() {
+  var t = todayISO();
+  var open = S.tasks.filter(function (x) { return !x.done; });
+
+  var late = open.filter(function (x) { return x.d && x.d < t; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+  var todays = open.filter(function (x) { return x.d === t; }).sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+  var later = open.filter(function (x) { return !x.d || x.d > t; }).sort(function (a, b) {
+    if (!a.d) return 1;
+    if (!b.d) return -1;
+    return a.d < b.d ? -1 : 1;
+  });
+  var done = S.tasks.filter(function (x) { return x.done; })
+    .sort(function (a, b) { return (b.doneTs || 0) - (a.doneTs || 0); })
+    .slice(0, 60);
+
+  var html =
+    '<div class="add-row">' +
+      '<div class="add-line">' +
+        '<input class="input" id="newTask" placeholder="إيه اللي وراك؟" autocomplete="off" enterkeyhint="done">' +
+        '<button class="btn btn-primary" type="button" id="addTask">إضافة</button>' +
+      '</div>' +
+    '</div>';
+
+  if (!S.tasks.length) {
+    html += emptyBox('مفيش مهام', 'اكتب أي حاجة وراك فوق واضغط إضافة. تحدد لها تاريخ من ⋯ بعد كده.');
+    return html;
+  }
+
+  function group(title, rows, cls) {
+    if (!rows.length) return '';
+    return '<div class="group-h' + (cls || '') + '"><b>' + title + '</b><span>' + rows.length + '</span></div>' +
+      '<ul class="task-list">' + rows.map(taskRow).join('') + '</ul>';
+  }
+
+  html += group('متأخرة', late, ' is-late');
+  html += group('النهاردة', todays);
+  html += group('جاي', later);
+
+  if (done.length) {
+    html += '<div class="group-h"><button class="group-toggle" type="button" data-toggle-done>' +
+      (S.showDone ? 'اخفي اللي خلص' : 'اللي خلص (' + done.length + ')') + '</button></div>';
+    if (S.showDone) html += '<ul class="task-list">' + done.map(taskRow).join('') + '</ul>';
+  }
+
+  return html;
+}
+
+function wireTasks() {
+  var input = $('#newTask');
+  var add = $('#addTask');
+
+  function doAdd() {
+    var title = (input.value || '').trim();
+    if (!title) { input.focus(); return; }
+    var rec = { id: uid(), t: title, d: '', done: false, ts: Date.now() };
+    dbPut('tasks', rec).then(function () {
+      S.tasks.push(rec);
+      render();
+      toast('اتضافت');
+      var again = $('#newTask');
+      if (again) again.focus();
+    });
+  }
+
+  if (add) add.onclick = doAdd;
+  if (input) {
+    input.onkeydown = function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); doAdd(); }
+    };
+  }
+
+  var toggle = $('[data-toggle-done]');
+  if (toggle) toggle.onclick = function () { S.showDone = !S.showDone; render(); };
+
+  $$('[data-tick]').forEach(function (b) {
+    b.onclick = function (e) {
+      e.stopPropagation();
+      var id = b.getAttribute('data-tick');
+      var task = S.tasks.filter(function (x) { return x.id === id; })[0];
+      if (!task) return;
+      task.done = !task.done;
+      task.doneTs = task.done ? Date.now() : 0;
+      dbPut('tasks', task).then(function () { render(); });
+    };
+  });
+
+  $$('[data-more]').forEach(function (b) {
+    b.onclick = function (e) {
+      e.stopPropagation();
+      var id = b.getAttribute('data-more');
+      var task = S.tasks.filter(function (x) { return x.id === id; })[0];
+      if (task) openTaskDialog(task);
+    };
+  });
+
+  $$('[data-task]').forEach(function (li) {
+    li.onclick = function (e) {
+      if (e.target.closest('[data-tick]') || e.target.closest('[data-more]')) return;
+      var id = li.getAttribute('data-task');
+      var task = S.tasks.filter(function (x) { return x.id === id; })[0];
+      if (task) openTaskDialog(task);
+    };
+  });
+}
+
+function openTaskDialog(task) {
+  openDialog(
+    '<form class="form" id="taskForm">' +
+      '<div class="form-head"><h2 class="form-title">المهمة</h2>' +
+        '<button class="x" type="button" data-close>×</button></div>' +
+      '<input class="input" id="t-title" value="' + esc(task.t) + '" autocomplete="off">' +
+      '<div class="field"><span class="label">تاريخ (اختياري)</span>' +
+        '<input class="input" id="t-date" type="date" value="' + esc(task.d || '') + '"></div>' +
+      '<div class="form-foot">' +
+        '<button class="btn btn-primary" type="submit">حفظ</button>' +
+        '<button class="btn btn-danger" type="button" data-del>حذف</button>' +
+      '</div>' +
+    '</form>',
+    function (d) {
+      $('[data-close]', d).onclick = closeDialog;
+
+      $('#taskForm', d).onsubmit = function (e) {
+        e.preventDefault();
+        var title = $('#t-title', d).value.trim();
+        if (!title) { $('#t-title', d).focus(); return; }
+        task.t = title;
+        task.d = $('#t-date', d).value || '';
+        task.upd = Date.now();
+        dbPut('tasks', task).then(function () {
+          closeDialog();
+          render();
+          toast('اتحفظت');
+        });
+      };
+
+      $('[data-del]', d).onclick = function () {
+        confirmBox('المهمة هتتشال خالص.', 'احذف').then(function (ok) {
+          if (!ok) return;
+          dbDel('tasks', task.id).then(function () {
+            S.tasks = S.tasks.filter(function (x) { return x.id !== task.id; });
+            closeDialog();
+            render();
+            toast('اتحذفت');
+          });
+        });
+      };
+    }
+  );
+}
+
+/* ==== 50-notes.js ==== */
+/* ---------- ملاحظات ---------- */
+
+function noteTitle(body) {
+  var line = String(body || '').split('\n')[0].trim();
+  if (!line) return 'بدون عنوان';
+  return line.length > 70 ? line.slice(0, 70) + '…' : line;
+}
+
+function noteRest(body) {
+  var parts = String(body || '').split('\n');
+  parts.shift();
+  return parts.join('\n').trim();
+}
+
+function noteCard(n) {
+  var rest = noteRest(n.b);
+  return '<div class="note" data-note="' + esc(n.id) + '">' +
+    '<p class="note-t">' + esc(noteTitle(n.b)) + '</p>' +
+    (rest ? '<p class="note-b">' + esc(rest) + '</p>' : '') +
+    '<span class="note-d">' + esc(shortDate(isoOf(new Date(n.upd || n.ts || Date.now())))) + '</span>' +
+  '</div>';
+}
+
+function notesListHTML() {
+  var q = S.q.trim().toLowerCase();
+  var list = S.notes.slice()
+    .sort(function (a, b) { return (b.upd || b.ts || 0) - (a.upd || a.ts || 0); })
+    .filter(function (n) { return !q || String(n.b || '').toLowerCase().indexOf(q) >= 0; });
+
+  if (!list.length) {
+    return q
+      ? emptyBox('مفيش نتايج', 'جرّب كلمة تانية.')
+      : emptyBox('مفيش ملاحظات', 'دوس + تحت واكتب أي حاجة عايز تحتفظ بيها.');
+  }
+  return '<div class="notes">' + list.map(noteCard).join('') + '</div>';
+}
+
+function notesHTML() {
+  return '<div class="search">' +
+      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>' +
+      '<input id="noteSearch" placeholder="ابحث في الملاحظات…" autocomplete="off" enterkeyhint="search" value="' + esc(S.q) + '">' +
+    '</div>' +
+    '<div id="notesList">' + notesListHTML() + '</div>';
+}
+
+function wireNotes() {
+  var input = $('#noteSearch');
+  if (input) {
+    input.oninput = function () {
+      S.q = input.value;
+      var box = $('#notesList');
+      box.innerHTML = notesListHTML();
+      wireNoteCards(box);
+    };
+  }
+  wireNoteCards(document);
+}
+
+function wireNoteCards(root) {
+  $$('[data-note]', root).forEach(function (el) {
+    el.onclick = function () {
+      var id = el.getAttribute('data-note');
+      var note = S.notes.filter(function (n) { return n.id === id; })[0];
+      if (note) openNoteDialog(note);
+    };
+  });
+}
+
+function openNoteDialog(note) {
+  var editing = !!note;
+  openDialog(
+    '<form class="form" id="noteForm">' +
+      '<div class="form-head"><h2 class="form-title">' + (editing ? 'الملاحظة' : 'ملاحظة جديدة') + '</h2>' +
+        '<button class="x" type="button" data-close>×</button></div>' +
+      '<textarea class="input" id="n-body" rows="9" placeholder="اكتب أي حاجة…" style="min-height:190px">' + esc(note ? note.b : '') + '</textarea>' +
+      '<div class="form-foot">' +
+        '<button class="btn btn-primary" type="submit">حفظ</button>' +
+        (editing ? '<button class="btn btn-danger" type="button" data-del>حذف</button>' : '') +
+      '</div>' +
+    '</form>',
+    function (d) {
+      var body = $('#n-body', d);
+      $('[data-close]', d).onclick = closeDialog;
+
+      $('#noteForm', d).onsubmit = function (e) {
+        e.preventDefault();
+        var text = body.value.trim();
+        if (!text) { closeDialog(); return; }
+        var rec = editing
+          ? { id: note.id, b: text, ts: note.ts, upd: Date.now() }
+          : { id: uid(), b: text, ts: Date.now(), upd: Date.now() };
+        dbPut('notes', rec).then(function () {
+          upsert(S.notes, rec);
+          closeDialog();
+          render();
+          toast('اتحفظت');
+        });
+      };
+
+      if (editing) {
+        $('[data-del]', d).onclick = function () {
+          confirmBox('الملاحظة هتتشال خالص.', 'احذف').then(function (ok) {
+            if (!ok) { openNoteDialog(note); return; }
+            dbDel('notes', note.id).then(function () {
+              S.notes = S.notes.filter(function (n) { return n.id !== note.id; });
+              closeDialog();
+              render();
+              toast('اتحذفت');
+            });
+          });
+        };
+      }
+
+      setTimeout(function () { body.focus(); }, 80);
+    }
+  );
+}
+
+/* ==== 90-main.js ==== */
+/* ---------- boot ---------- */
+
+function dueCount() {
+  var t = todayISO();
+  return S.tasks.filter(function (x) { return !x.done && x.d && x.d <= t; }).length;
+}
+
+function boot() {
+  try {
+    var saved = localStorage.getItem('nb.tab');
+    if (saved && TABS.some(function (t) { return t.k === saved; })) S.tab = saved;
+  } catch (e) {}
+
+  var today = $('#today');
+  if (today) today.textContent = longToday();
+
+  renderNav();
+
+  var fab = $('#fab');
+  fab.onclick = function () {
+    if (S.tab === 'money') openTxDialog(null);
+    else if (S.tab === 'notes') openNoteDialog(null);
+  };
+
+  var dlg = $('#dlg');
+  dlg.addEventListener('close', function () { dlg.innerHTML = ''; });
+
+  Promise.all([dbAll('tx'), dbAll('tasks'), dbAll('notes')]).then(function (res) {
+    S.tx = res[0];
+    S.tasks = res[1];
+    S.notes = res[2];
+    S.ready = true;
+    render();
+  }).catch(function () {
+    $('#view').innerHTML = emptyBox('مش قادر أفتح التخزين', 'المتصفح رافض يخزن البيانات. جرّب تفتح الدفتر من Chrome أو Safari عادي، مش من وضع التصفح المتخفي.');
+  });
+
+  updateCheck();
+  registerSW();
+}
+
+/* The installed copy updates itself: ask which build is current and switch to it,
+   bypassing every cache. Same path as the library. */
+function updateCheck() {
+  var me = (location.pathname.split('/').pop() || '');
+  var busy = false;
+  function check() {
+    if (busy) return;
+    busy = true;
+    fetch('./build.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        busy = false;
+        if (!j || !j.app || j.app === me) return;
+        location.replace('./' + j.app + '?b=' + (j.v || Date.now()));
+      })
+      .catch(function () { busy = false; });
+  }
+  window.addEventListener('load', function () { setTimeout(check, 900); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  setInterval(check, 90000);
+}
+
+function registerSW() {
+  if (!('serviceWorker' in navigator) || location.protocol.indexOf('http') !== 0) return;
+  var offered = false, reloaded = false;
+
+  function offerUpdate(worker) {
+    if (offered || !worker) return;
+    offered = true;
+    var b = document.createElement('button');
+    b.className = 'update-pill';
+    b.type = 'button';
+    b.textContent = 'نسخة جديدة · حدّث';
+    b.onclick = function () {
+      b.textContent = 'جارٍ التحديث…';
+      try { worker.postMessage('skip-waiting'); } catch (e) { location.reload(); }
+    };
+    document.body.appendChild(b);
+  }
+
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      if (reg.waiting) offerUpdate(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(nw);
+        });
+      });
+      setInterval(function () { reg.update().catch(function () {}); }, 60000);
+    }).catch(function () {});
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+  });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+
+})();
+</script>
+</body>
+</html>
