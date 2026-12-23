@@ -1,5 +1,5 @@
-const CACHE = 'notebook-v1';
-const ASSETS = ['./', './index.html', './app1.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'notebook-v4';
+const ASSETS = ['./', './index.html', './app4.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
