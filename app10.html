@@ -2295,7 +2295,7 @@ function stockRow(s) {
   return '<div class="item">' +
     '<div class="item-top"><span class="item-t">' + esc(s.n) + '</span>' +
       '<span class="item-a">' + money(stockValue(s)) + '</span></div>' +
-    '<div class="item-s">' + s.shares + ' سهم · متوسط ' + money(s.avg) + ' · السعر ' + money(s.price) +
+    '<div class="item-s">' + money(s.shares) + ' سهم · متوسط ' + money(s.avg) + ' · السعر ' + money(s.price) +
       (when ? ' (' + esc(when) + ')' : '') + '</div>' +
     '<div class="item-s' + cls + '" style="font-weight:600">' +
       (gain >= 0 ? 'مكسب ' : 'خسارة ') + money(Math.abs(gain)) + ' · ' + (gain >= 0 ? '+' : '−') + Math.abs(pct) + '%</div>' +
@@ -2331,7 +2331,7 @@ function stocksHTML() {
       '<span>الأسعار اللي كتبتها انت</span></div>' +
   '</div>';
 
-  return html + hero + '<div class="items">' + list.map(stockRow).join('') + '</div>';
+  return hero + html + '<div class="items">' + list.map(stockRow).join('') + '</div>';
 }
 
 function wireStocks() {
