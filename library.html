@@ -1095,6 +1095,28 @@ button, input, select, textarea, h1, h2, h3, p, span, div {
 /* الشبح اللي بيمشي مع الصبياع: لازم يبدأ من ركن الشاشة. من غير كده بياخد مكانه
    الأصلي في الصفحة (تحت الرفوف) فيبان واقف بعيد عن إيده — ده كان سبب «النقلة». */
 .lib-ghost { left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; transform-origin: 0 0 !important; }
+
+/* ===== نسخة خفيفة: ألوان مسطّحة، من غير ظلال ولا تدرجات ولا لمعة ولا حركة ===== */
+.lib-room, .lib-case, .lib-crown, .lib-plinth, .lib-post-a, .lib-post-b, .lib-case-body,
+.lib-case-body::before, .lib-case-body::after, .lib-shelf, .lib-shell, .lib-shell::after,
+.lib-board, .lib-board::after, .lib-board-before-x, .lib-book, .lib-book::before,
+.lib-book::after, .lib-bookend, .lib-glow, .lib-glass, .lib-gap, .lib-reader, .lib-reader-bar,
+.lib-modal, .lib-sheet, .lib-form {
+  box-shadow: none !important; text-shadow: none !important; filter: none !important;
+  background-image: none !important;
+}
+.lib-glow, .lib-glass, .lib-crown, .lib-post-a, .lib-post-b, .lib-plinth,
+.lib-board-before-x, .lib-bookend, .lib-book::before, .lib-book::after { display: none !important; }
+.lib-case-body { background: #16222f !important; }
+.lib-back, .lib-back::after, .lib-case-inner, .lib-shelves { background-image: none !important; box-shadow: none !important; filter: none !important; }
+.lib-back { background: #0e1720 !important; }
+.lib-book { background-image: none !important; }
+.lib-shelf { background: #101926 !important; }
+.lib-board, .lib-shell { background: #1b2838 !important; }
+.lib-book { border-radius: 2px !important; border: 0 !important; }
+.lib-book .lib-spine-text { text-shadow: none !important; }
+* { transition: none !important; animation: none !important; }
+.lib-reader { backdrop-filter: none !important; }
 .lib-shelves { padding-bottom: 90px; }
 .lib-shelves { margin-top: 6px !important; }
 </style>
@@ -1399,30 +1421,16 @@ function bookHTML(book, phone, flashId) {
   if (flashId && flashId === book.i) cls.push('lib-new');
   if (state.settle === book.i) cls.push('lib-settle');
   /* every copy is a slightly different object: its own sheen, its own cast of light */
-  const seed = hash(String(book.i) + String(book.t));
-  const sheen = (0.04 + ((seed >> 5) % 9) / 120).toFixed(3);
-  const tintPick = (seed >> 9) % 3;
-  const tint = tintPick === 0 ? 'rgba(255, 236, 205, 0.02)' : tintPick === 1 ? 'rgba(0, 0, 0, 0.06)' : 'rgba(0, 0, 0, 0)';
-  const cap = 2;
-  const capA = (seed >> 15) % 12 === 0 ? 0 : 1;
-  const style = `--w:${geo.w}px;--h:${geo.h}px;--bg:${sp.bg};--ink:${sp.ink};--sheen:${sheen};--tint:${tint};--cap:${cap}px;--capA:${capA}`;
+  /* نسخة خفيفة: الكتاب بقى عقدتين — زرار ونصه. مفيش غلاف بيتحمّل، مفيش زوايا،
+     مفيش شريط تقدّم، مفيش لمعة. الرف كله بيتقفل أسرع بكتير. */
+  const style = `--w:${geo.w}px;--h:${geo.h}px;--bg:${sp.bg};--ink:${sp.ink}`;
   return (
     `<button type="button" class="${cls.join(' ')}" style="${style}" data-book="${esc(book.i)}" ` +
-    `title="${esc(book.t)}${book.a ? ' — ' + esc(book.a) : ''}${book.f ? ' · ملف PDF' : ''}">` +
-    `<span class="lib-book-top"></span>` +
-    (book.ph ? `<img class="lib-book-cover" data-cover="${esc(book.i)}" alt="" decoding="async" />` : '') +
-    (book.f ? `<span class="lib-book-file" aria-hidden="true"></span>` : '') +
-    `<span class="lib-spine-text"><span class="lib-book-title">${esc(book.t)}</span>` +
-    (book.a ? `<span class="lib-book-author">${esc(book.a)}</span>` : '') +
-    `</span>` +
-    `<span class="lib-book-foot"></span>` +
-    (progressOf(book.i) > 0 ? `<span class="lib-prog" style="height:${progressOf(book.i)}%"></span>` : '') +
-    (book.fav ? `<span class="lib-star" aria-hidden="true">★</span>` : '') +
+    `title="${esc(book.t)}${book.a ? ' — ' + esc(book.a) : ''}">` +
+    `<span class="lib-spine-text"><span class="lib-book-title">${esc(book.t)}</span></span>` +
     `</button>`
   );
 }
-
-
 
 /* Covers are the heaviest thing on the shelf: a library of two hundred photos decodes to
    hundreds of megabytes of bitmaps if every one is attached at once, which is what kills a
