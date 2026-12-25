@@ -1,10 +1,15 @@
-const CACHE = 'notebook-v75';
-const ASSETS = ['./', './index.html', './app62.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const CACHE = 'notebook-v76';
+/* المكتبة بقت جوّه الدفتر: library.html ملف واحد فيه كل حاجة، وبيتكاش مع باقي الدفتر
+   علشان تفتح من غير نت. */
+const ASSETS = ['./', './index.html', './app76.html', './library.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  /* الدفتر والمكتبة ساكنين على نفس الأصل (ph-moataz.github.io)، وكان كل واحد فيهم
+     بيمسح كاش التاني أول ما يحدّث. بقى كل واحد بيمسح كاشه هو بس: notebook-* هنا،
+     library-* في المكتبة. */
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.indexOf('notebook-') === 0 && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('message', (e) => {
   if (e.data === 'skip-waiting') self.skipWaiting();
