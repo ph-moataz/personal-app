@@ -1,7 +1,7 @@
-const CACHE = 'notebook-v77';
+const CACHE = 'notebook-v78';
 /* المكتبة بقت جوّه الدفتر: library.html ملف واحد فيه كل حاجة، وبيتكاش مع باقي الدفتر
    علشان تفتح من غير نت. */
-const ASSETS = ['./', './index.html', './app77.html', './library.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const ASSETS = ['./', './index.html', './app78.html', './library.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
