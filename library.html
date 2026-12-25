@@ -1092,6 +1092,9 @@ button, input, select, textarea, h1, h2, h3, p, span, div {
 .lib-banner, .lib-foot, .lib-filterline { display: none !important; }
 /* الشاشة بقت: الرفوف + زرار + وبس. شريط «كمّل قراءة» اتشال كمان. */
 .lib-resume { display: none !important; }
+/* الشبح اللي بيمشي مع الصبياع: لازم يبدأ من ركن الشاشة. من غير كده بياخد مكانه
+   الأصلي في الصفحة (تحت الرفوف) فيبان واقف بعيد عن إيده — ده كان سبب «النقلة». */
+.lib-ghost { left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; transform-origin: 0 0 !important; }
 .lib-shelves { padding-bottom: 90px; }
 .lib-shelves { margin-top: 6px !important; }
 </style>
@@ -3378,7 +3381,8 @@ function bind(root) {
      where it is let go. A hold that never moves opens that item's actions instead. ---- */
   let drag = null;
   let gapEl = null;
-  const HOLD_MS = 360;
+  /* الضغط المطوّل بقى أقصر: الكتاب بيطلع مع الصبياع بسرعة، والضغطة العادية لسه بتفتح الكتاب */
+  const HOLD_MS = 220;
   const clearGap = () => {
     if (gapEl && gapEl.parentNode) gapEl.parentNode.removeChild(gapEl);
     gapEl = null;
@@ -3394,8 +3398,7 @@ function bind(root) {
     d.moved = true;
     d.lastX = t.clientX;
     d.lastY = t.clientY;
-    moveGhost(d);
-    updateTarget(d);
+    queueFrame(d);
   };
   const dragPointerMove = (e) => {
     if (e.pointerType === 'touch') return;
@@ -3405,9 +3408,23 @@ function bind(root) {
     d.moved = true;
     d.lastX = e.clientX;
     d.lastY = e.clientY;
-    moveGhost(d);
-    updateTarget(d);
+    queueFrame(d);
   };
+  /* الرسم والتحديث مرة واحدة في الفريم بدل كل حركة إصبع */
+  let frameReq = 0, frameD = null;
+  const queueFrame = (d) => {
+    frameD = d;
+    if (frameReq) return;
+    frameReq = requestAnimationFrame(() => {
+      frameReq = 0;
+      const cur = frameD;
+      frameD = null;
+      if (!cur || !cur.active || drag !== cur) return;
+      moveGhost(cur);
+      updateTarget(cur);
+    });
+  };
+
   let moveArmed = false;
   const armMove = () => {
     if (moveArmed) return;
@@ -3452,9 +3469,12 @@ function bind(root) {
   };
   const updateTarget = (d) => {
     if (!d.active || !gapEl) return;
-    const under = document.elementFromPoint(d.lastX, d.lastY);
+    /* مكان الإنزال هو نص الكتاب اللي بيمشي مع الصبياع، مش نقطة الصبياع نفسها —
+       كده لو شاله من طرفه، بيقع في المكان اللي شايفه مش مكان إيده */
+    const px = d.lastX - d.dx + (d.w || 0) / 2;
+    const under = document.elementFromPoint(px, d.lastY);
     let box = under && under.closest ? under.closest('.lib-books') : null;
-    if (!box) box = nearestShelf(d.lastX, d.lastY);
+    if (!box) box = nearestShelf(px, d.lastY);
     if (!box) {
       clearGap();
       d.container = null;
@@ -3466,11 +3486,13 @@ function bind(root) {
     for (let i = 0; i < kids.length; i++) {
       const r = kids[i].getBoundingClientRect();
       const mid = r.left + r.width / 2;
-      if (rtl ? d.lastX > mid : d.lastX < mid) {
+      if (rtl ? px > mid : px < mid) {
         idx = i;
         break;
       }
     }
+    /* مفيش داعي نعيد تركيب الفراغ لو هو في نفس المكان — ده اللي كان بيعمل تقل */
+    if (d.container === box && d.index === idx) return;
     box.insertBefore(gapEl, kids[idx] || null);
     d.container = box;
     d.index = idx;
@@ -3524,6 +3546,7 @@ function bind(root) {
     d.ghost = g;
     d.dx = d.x - r.left;
     d.dy = d.y - r.top;
+    d.w = Math.round(r.width);
     d.el.classList.add('is-lifted');
     d.lastX = d.x;
     d.lastY = d.y;
@@ -3543,6 +3566,7 @@ function bind(root) {
       x,
       y,
       pointerId,
+      startedAt: Date.now(),
       prevY: y,
       scrolling: false,
       active: false,
@@ -3603,6 +3627,17 @@ function bind(root) {
     const fallbackY = d.lastY != null ? d.lastY : d.y;
     endDrag();
     if (!moved) {
+      /* رفع سريع من غير حركة = دوسة عادية: الكتاب يتفتح. الضغط المطوّل الحقيقي
+         هو اللي بيفتح شيت التعديل/الحذف. */
+      const quick = d.startedAt && Date.now() - d.startedAt < 420;
+      if (quick && kind === 'book') {
+        const found = state.lib.books.find((b) => b.i === id);
+        if (found) {
+          if (found.f && state.store && state.store.files) openReader(root, found);
+          else openBookForm(root, found);
+          return;
+        }
+      }
       openItemActions(root, kind, id);
       return;
     }
@@ -3628,7 +3663,7 @@ function bind(root) {
       const d = drag;
       const t = e.touches && e.touches[0];
       if (!d || d.active || !t) return;
-      if (Math.abs(t.clientY - d.y) + Math.abs(t.clientX - d.x) > 8) {
+      if (Math.abs(t.clientY - d.y) + Math.abs(t.clientX - d.x) > 16) {
         if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
         drag = null;
       }
